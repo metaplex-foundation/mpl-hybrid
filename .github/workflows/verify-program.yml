@@ -31,10 +31,6 @@ jobs:
     secrets:
       RPC_URL: ${{ secrets.MAINNET_RPC }}
       PROGRAM_ID_KEYPAIR: ${{ secrets.HYBRID_ID }}
-      DEPLOYER_KEYPAIR: >-
-        ${{ inputs.cluster == 'devnet' && secrets.HYBRID_DEPLOYER_KEY
-         || inputs.cluster == 'mainnet-beta' && secrets.HYBRID_DEPLOYER_KEY
-         || '' }}
     with:
       program: ${{ inputs.program }}
       cluster: ${{ inputs.cluster }}

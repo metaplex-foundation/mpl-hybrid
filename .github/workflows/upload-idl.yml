@@ -35,7 +35,7 @@ concurrency:
 jobs:
   upload:
     name: IDL
-    uses: metaplex-foundation/actions/.github/workflows/upload-idl.yml@6366751a998eff830d3307991254b4209655249e # v2.2.5
+    uses: metaplex-foundation/actions/.github/workflows/upload-idl.yml@be9a347c2c170c005bac57adfe9403b29d0569a1 # v2.3.0
     permissions:
       contents: read
     secrets:
@@ -43,10 +43,7 @@ jobs:
         ${{ inputs.cluster == 'devnet' && secrets.DEVNET_RPC
          || inputs.cluster == 'mainnet-beta' && secrets.MAINNET_RPC
          || '' }}
-      DEPLOYER_KEYPAIR: >-
-        ${{ inputs.cluster == 'devnet' && secrets.HYBRID_DEPLOYER_KEY
-         || inputs.cluster == 'mainnet-beta' && secrets.HYBRID_DEPLOYER_KEY
-         || '' }}
+      SQUADS_BOT_KEY: ${{ secrets.SQUADS_BOT_KEY }}
     with:
       program: ${{ inputs.program }}
       cluster: ${{ inputs.cluster }}

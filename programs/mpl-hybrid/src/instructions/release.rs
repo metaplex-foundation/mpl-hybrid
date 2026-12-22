@@ -18,7 +18,7 @@ use mpl_core::instructions::{
 use mpl_core::types::UpdateAuthority;
 use mpl_utils::assert_signer;
 use solana_program::program::invoke;
-use solana_program::system_program;
+use solana_system_interface::program as system_program;
 
 #[derive(Accounts)]
 pub struct ReleaseV1Ctx<'info> {
@@ -223,7 +223,7 @@ pub fn handler_release_v1(ctx: Context<ReleaseV1Ctx>) -> Result<()> {
     transfer_nft_ix.invoke()?;
 
     //create transfer token instruction
-    let cpi_program = token_program.to_account_info();
+    let cpi_program = token_program.key();
 
     let signer_seeds = &[b"escrow", collection.key.as_ref(), &[escrow.bump]];
 
@@ -235,13 +235,12 @@ pub fn handler_release_v1(ctx: Context<ReleaseV1Ctx>) -> Result<()> {
         authority: escrow.to_account_info(),
     };
 
-    let transfer_cpi_ctx =
-        CpiContext::new_with_signer(cpi_program.clone(), cpi_accounts_transfer, signer);
+    let transfer_cpi_ctx = CpiContext::new_with_signer(cpi_program, cpi_accounts_transfer, signer);
 
     token::transfer(transfer_cpi_ctx, escrow.amount)?;
 
     //create protocol transfer fee sol instruction
-    let sol_fee_ix = anchor_lang::solana_program::system_instruction::transfer(
+    let sol_fee_ix = solana_system_interface::instruction::transfer(
         &owner.key(),
         &fee_sol_account.key(),
         PROTOCOL_FEE,
@@ -254,7 +253,7 @@ pub fn handler_release_v1(ctx: Context<ReleaseV1Ctx>) -> Result<()> {
     )?;
 
     //create project transfer fee sol instruction for project
-    let sol_fee_project_ix = anchor_lang::solana_program::system_instruction::transfer(
+    let sol_fee_project_ix = solana_system_interface::instruction::transfer(
         &owner.key(),
         &fee_project_account.key(),
         escrow.sol_fee_amount,

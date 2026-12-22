@@ -255,7 +255,7 @@ pub fn handler_capture_v2(ctx: Context<CaptureV2Ctx>) -> Result<()> {
     //invoke the transfer instruction with seeds
     transfer_nft_ix.invoke_signed(&[&[b"escrow", recipe.authority.as_ref(), &[escrow.bump]]])?;
 
-    let cpi_program = token_program.to_account_info();
+    let cpi_program = token_program.key();
 
     // If the path has burn on capture, we burn the token
     if Path::BurnOnCapture.check(recipe.path) {
@@ -266,7 +266,7 @@ pub fn handler_capture_v2(ctx: Context<CaptureV2Ctx>) -> Result<()> {
             authority: owner.to_account_info(),
         };
 
-        let burn_cpi_ctx = CpiContext::new(cpi_program.clone(), cpi_accounts_burn);
+        let burn_cpi_ctx = CpiContext::new(cpi_program, cpi_accounts_burn);
 
         token::burn(burn_cpi_ctx, recipe.amount)?;
     }
@@ -279,7 +279,7 @@ pub fn handler_capture_v2(ctx: Context<CaptureV2Ctx>) -> Result<()> {
             authority: owner.to_account_info(),
         };
 
-        let transfer_cpi_ctx = CpiContext::new(cpi_program.clone(), cpi_accounts_transfer);
+        let transfer_cpi_ctx = CpiContext::new(cpi_program, cpi_accounts_transfer);
 
         token::transfer(transfer_cpi_ctx, recipe.amount)?;
     }
@@ -291,12 +291,12 @@ pub fn handler_capture_v2(ctx: Context<CaptureV2Ctx>) -> Result<()> {
         authority: owner.to_account_info(),
     };
 
-    let transfer_fees_cpi_ctx = CpiContext::new(cpi_program.clone(), cpi_accounts_fee_transfer);
+    let transfer_fees_cpi_ctx = CpiContext::new(cpi_program, cpi_accounts_fee_transfer);
 
     token::transfer(transfer_fees_cpi_ctx, recipe.fee_amount_capture)?;
 
     //create protocol transfer fee sol instruction
-    let sol_fee_ix = anchor_lang::solana_program::system_instruction::transfer(
+    let sol_fee_ix = solana_system_interface::instruction::transfer(
         &owner.key(),
         &fee_sol_account.key(),
         PROTOCOL_FEE,
@@ -309,7 +309,7 @@ pub fn handler_capture_v2(ctx: Context<CaptureV2Ctx>) -> Result<()> {
     )?;
 
     //create project transfer fee sol instruction for project
-    let sol_fee_project_ix = anchor_lang::solana_program::system_instruction::transfer(
+    let sol_fee_project_ix = solana_system_interface::instruction::transfer(
         &owner.key(),
         &fee_project_account.key(),
         recipe.sol_fee_amount_capture,

@@ -103,28 +103,25 @@ pub fn handler_init_escrow_v1(ctx: Context<InitEscrowV1Ctx>, ix: InitEscrowV1Ix)
 
     //initialize with input data
     let mut escrow_data = EscrowV1::DISCRIMINATOR.to_vec();
-    escrow_data.extend(
-        EscrowV1 {
-            collection: collection.key(),
-            authority: authority.key(),
-            token: token.key(),
-            fee_location: fee_location.key(),
-            name: ix.name,
-            uri: ix.uri,
-            max: ix.max,
-            min: ix.min,
-            amount: ix.amount,
-            fee_amount: ix.fee_amount,
-            sol_fee_amount: ix.sol_fee_amount,
-            count: 1,
-            path: ix.path,
-            bump: ctx.bumps.escrow,
-        }
-        .try_to_vec()?,
-    );
+    escrow_data.extend(anchor_lang::prelude::borsh::to_vec(&EscrowV1 {
+        collection: collection.key(),
+        authority: authority.key(),
+        token: token.key(),
+        fee_location: fee_location.key(),
+        name: ix.name,
+        uri: ix.uri,
+        max: ix.max,
+        min: ix.min,
+        amount: ix.amount,
+        fee_amount: ix.fee_amount,
+        sol_fee_amount: ix.sol_fee_amount,
+        count: 1,
+        path: ix.path,
+        bump: ctx.bumps.escrow,
+    })?);
 
     let mut escrow_data_borrowed = escrow.data.borrow_mut();
-    sol_memcpy(&mut escrow_data_borrowed, &escrow_data, escrow_data.len());
+    unsafe { sol_memcpy(&mut escrow_data_borrowed, &escrow_data, escrow_data.len()) };
 
     Ok(())
 }

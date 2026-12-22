@@ -105,30 +105,27 @@ pub fn handler_init_recipe_v1(ctx: Context<InitRecipeV1Ctx>, ix: InitRecipeV1Ix)
 
     //initialize with input data
     let mut recipe_data = RecipeV1::DISCRIMINATOR.to_vec();
-    recipe_data.extend(
-        RecipeV1 {
-            collection: collection.key(),
-            authority: authority.key(),
-            token: token.key(),
-            fee_location: fee_location.key(),
-            name: ix.name,
-            uri: ix.uri,
-            max: ix.max,
-            min: ix.min,
-            amount: ix.amount,
-            fee_amount_capture: ix.fee_amount_capture,
-            sol_fee_amount_capture: ix.sol_fee_amount_capture,
-            fee_amount_release: ix.fee_amount_release,
-            sol_fee_amount_release: ix.sol_fee_amount_release,
-            count: 1,
-            path: ix.path,
-            bump: ctx.bumps.recipe,
-        }
-        .try_to_vec()?,
-    );
+    recipe_data.extend(anchor_lang::prelude::borsh::to_vec(&RecipeV1 {
+        collection: collection.key(),
+        authority: authority.key(),
+        token: token.key(),
+        fee_location: fee_location.key(),
+        name: ix.name,
+        uri: ix.uri,
+        max: ix.max,
+        min: ix.min,
+        amount: ix.amount,
+        fee_amount_capture: ix.fee_amount_capture,
+        sol_fee_amount_capture: ix.sol_fee_amount_capture,
+        fee_amount_release: ix.fee_amount_release,
+        sol_fee_amount_release: ix.sol_fee_amount_release,
+        count: 1,
+        path: ix.path,
+        bump: ctx.bumps.recipe,
+    })?);
 
     let mut recipe_data_borrowed = recipe.data.borrow_mut();
-    sol_memcpy(&mut recipe_data_borrowed, &recipe_data, recipe_data.len());
+    unsafe { sol_memcpy(&mut recipe_data_borrowed, &recipe_data, recipe_data.len()) };
 
     Ok(())
 }

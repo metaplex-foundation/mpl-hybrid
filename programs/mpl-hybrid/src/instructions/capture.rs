@@ -236,7 +236,7 @@ pub fn handler_capture_v1(ctx: Context<CaptureV1Ctx>) -> Result<()> {
     let _transfer_nft_result =
         transfer_nft_ix.invoke_signed(&[&[b"escrow", collection.key.as_ref(), &[escrow.bump]]]);
 
-    let cpi_program = token_program.to_account_info();
+    let cpi_program = token_program.key();
 
     //create transfer token instruction
     let cpi_accounts_transfer = Transfer {
@@ -245,7 +245,7 @@ pub fn handler_capture_v1(ctx: Context<CaptureV1Ctx>) -> Result<()> {
         authority: owner.to_account_info(),
     };
 
-    let transfer_cpi_ctx = CpiContext::new(cpi_program.clone(), cpi_accounts_transfer);
+    let transfer_cpi_ctx = CpiContext::new(cpi_program, cpi_accounts_transfer);
 
     token::transfer(transfer_cpi_ctx, escrow.amount)?;
 
@@ -256,12 +256,12 @@ pub fn handler_capture_v1(ctx: Context<CaptureV1Ctx>) -> Result<()> {
         authority: owner.to_account_info(),
     };
 
-    let transfer_fees_cpi_ctx = CpiContext::new(cpi_program.clone(), cpi_accounts_fee_transfer);
+    let transfer_fees_cpi_ctx = CpiContext::new(cpi_program, cpi_accounts_fee_transfer);
 
     token::transfer(transfer_fees_cpi_ctx, escrow.fee_amount)?;
 
     //create protocol transfer fee sol instruction
-    let sol_fee_ix = anchor_lang::solana_program::system_instruction::transfer(
+    let sol_fee_ix = solana_system_interface::instruction::transfer(
         &owner.key(),
         &fee_sol_account.key(),
         PROTOCOL_FEE,
@@ -274,7 +274,7 @@ pub fn handler_capture_v1(ctx: Context<CaptureV1Ctx>) -> Result<()> {
     )?;
 
     //create project transfer fee sol instruction for project
-    let sol_fee_project_ix = anchor_lang::solana_program::system_instruction::transfer(
+    let sol_fee_project_ix = solana_system_interface::instruction::transfer(
         &owner.key(),
         &fee_project_account.key(),
         escrow.sol_fee_amount,

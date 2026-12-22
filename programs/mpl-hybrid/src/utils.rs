@@ -1,6 +1,9 @@
 use anchor_lang::prelude::*;
+use anchor_spl::{
+    associated_token::spl_associated_token_account,
+    token::spl_token::{self, state::Account},
+};
 use solana_program::{program::invoke, program_pack::Pack};
-use spl_token::state::Account;
 
 use crate::error::MplHybridError;
 

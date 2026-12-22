@@ -1451,6 +1451,6 @@
     "address": "MPL4o4wMzndgh8T1NVDxELQCj5UQfYTYEkabX3wNKtb",
     "origin": "anchor",
     "binaryVersion": "0.29.0",
-    "libVersion": "~0.29"
+    "libVersion": "1.2.2"
   }
 }

@@ -41,16 +41,13 @@ pub fn handler_init_escrow_v2(ctx: Context<InitEscrowV2Ctx>) -> Result<()> {
 
     //initialize with input data
     let mut escrow_data = EscrowV2::DISCRIMINATOR.to_vec();
-    escrow_data.extend(
-        EscrowV2 {
-            authority: authority.key(),
-            bump: ctx.bumps.escrow,
-        }
-        .try_to_vec()?,
-    );
+    escrow_data.extend(anchor_lang::prelude::borsh::to_vec(&EscrowV2 {
+        authority: authority.key(),
+        bump: ctx.bumps.escrow,
+    })?);
 
     let mut escrow_data_borrowed = escrow.data.borrow_mut();
-    sol_memcpy(&mut escrow_data_borrowed, &escrow_data, escrow_data.len());
+    unsafe { sol_memcpy(&mut escrow_data_borrowed, &escrow_data, escrow_data.len()) };
 
     Ok(())
 }

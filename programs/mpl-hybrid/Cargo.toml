@@ -28,3 +28,10 @@ solana-security-txt = "1.1.1"
 
 [dev-dependencies]
 proptest = { version = "1.0" }
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = 3
+overflow-checks = true
+strip = true

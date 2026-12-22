@@ -107,31 +107,30 @@ pub fn handler_init_nft_data_v1(ctx: Context<InitNftDataV1Ctx>, ix: InitNftDataV
 
     //initialize with input data
     let mut nft_data_data = NftDataV1::DISCRIMINATOR.to_vec();
-    nft_data_data.extend(
-        NftDataV1 {
-            authority: authority.key(),
-            token: token.key(),
-            fee_location: fee_location.key(),
-            name: ix.name,
-            uri: ix.uri,
-            max: ix.max,
-            min: ix.min,
-            amount: ix.amount,
-            fee_amount: ix.fee_amount,
-            sol_fee_amount: ix.sol_fee_amount,
-            count: 0,
-            path: ix.path,
-            bump: ctx.bumps.nft_data,
-        }
-        .try_to_vec()?,
-    );
+    nft_data_data.extend(anchor_lang::prelude::borsh::to_vec(&NftDataV1 {
+        authority: authority.key(),
+        token: token.key(),
+        fee_location: fee_location.key(),
+        name: ix.name,
+        uri: ix.uri,
+        max: ix.max,
+        min: ix.min,
+        amount: ix.amount,
+        fee_amount: ix.fee_amount,
+        sol_fee_amount: ix.sol_fee_amount,
+        count: 0,
+        path: ix.path,
+        bump: ctx.bumps.nft_data,
+    })?);
 
     let mut escrow_data_borrowed = nft_data.data.borrow_mut();
-    sol_memcpy(
-        &mut escrow_data_borrowed,
-        &nft_data_data,
-        nft_data_data.len(),
-    );
+    unsafe {
+        sol_memcpy(
+            &mut escrow_data_borrowed,
+            &nft_data_data,
+            nft_data_data.len(),
+        )
+    };
 
     Ok(())
 }

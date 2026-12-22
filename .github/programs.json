@@ -5,6 +5,8 @@
       "name": "mpl-hybrid",
       "package": "mpl-hybrid-program",
       "library": "mpl_hybrid",
+      "manifest": "programs/mpl-hybrid/Cargo.toml",
+      "workspace": "programs/mpl-hybrid",
       "release_tag": "hybrid",
       "deploy": {
         "program_id": "MPL4o4wMzndgh8T1NVDxELQCj5UQfYTYEkabX3wNKtb",

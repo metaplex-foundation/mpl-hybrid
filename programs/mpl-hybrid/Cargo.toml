@@ -17,22 +17,21 @@ no-log-ix-name = []
 # idl-build = ["anchor-lang/idl-build", "anchor-spl/idl-build"]
 
 [dependencies]
-anchor-lang = { version = "~0.29", features = ["init-if-needed"] }
-anchor-spl = { version = "~0.29" }
+anchor-lang = { version = "1.2.2", features = ["init-if-needed"] }
+anchor-spl = "1.2.2"
 arrayref = "0.3.6"
-getrandom = { version = "0.2.9", features = ["custom"] }
-mpl-core = "0.7.1"
-mpl-utils = "0.3.5"
-solana-program = "=1.18.26"
+mpl-core = "0.12.1"
+mpl-utils = { version = "0.5.0", default-features = false }
+solana-program = "3.0.0"
+solana-system-interface = { version = "2.0.0", features = ["bincode"] }
 solana-security-txt = "1.1.1"
-spl-associated-token-account = { version = "2.3.0", features = [
-  "no-entrypoint",
-] }
-spl-token = { version = "3.2.0", features = ["no-entrypoint"] }
-spl-token-2022 = { version = "~1.0", features = ["no-entrypoint"] }
-spl-token-metadata-interface = { version = "0.2.0" }
-toml_datetime = "=0.6.5"
-winnow = "=0.4.1"
 
 [dev-dependencies]
 proptest = { version = "1.0" }
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = 3
+overflow-checks = true
+strip = true

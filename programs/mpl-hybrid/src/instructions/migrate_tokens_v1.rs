@@ -10,7 +10,7 @@ use anchor_spl::associated_token::AssociatedToken;
 use anchor_spl::token;
 use anchor_spl::token::Mint;
 use anchor_spl::token::{Token, Transfer};
-use solana_program::system_program;
+use solana_system_interface::program as system_program;
 
 #[derive(AnchorSerialize, AnchorDeserialize)]
 pub struct MigrateTokensV1Ix {
@@ -109,7 +109,7 @@ pub fn handler_migrate_tokens_v1(
     validate_token_account(escrow_old_token_account, &escrow_old.key(), &token.key())?;
 
     //create transfer token instruction
-    let cpi_program = token_program.to_account_info();
+    let cpi_program = token_program.key();
 
     let signer_seeds = &[b"escrow", collection.key.as_ref(), &[escrow_old.bump]];
 
@@ -121,8 +121,7 @@ pub fn handler_migrate_tokens_v1(
         authority: escrow_old.to_account_info(),
     };
 
-    let transfer_cpi_ctx =
-        CpiContext::new_with_signer(cpi_program.clone(), cpi_accounts_transfer, signer);
+    let transfer_cpi_ctx = CpiContext::new_with_signer(cpi_program, cpi_accounts_transfer, signer);
 
     token::transfer(transfer_cpi_ctx, ix.amount)?;
 
